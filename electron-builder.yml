@@ -1,0 +1,84 @@
+appId: com.comix.reader
+productName: COMIX
+copyright: Copyright © 2026 itzPardhiv
+# COMIX has no auto-updater: do not generate update manifests.
+publish: null
+directories:
+  buildResources: build
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - build/icon.ico
+  - build/icon.png
+  - package.json
+  - "!src/**"
+  - "!tests/**"
+  - "!**/*.map"
+  - "!**/node_modules/7z-wasm/7zz.es6.js"
+  - "!**/node_modules/7z-wasm/cli.js"
+  - "!**/node_modules/7z-wasm/bin/**"
+  - "!**/node_modules/readline-sync/**"
+  - "!**/node_modules/node-unrar-js/esm/**"
+# Worker threads cannot read inside app.asar, and LGPL components should stay replaceable,
+# so the archive engines ship as plain files next to the archive.
+asarUnpack:
+  - "**/node_modules/7z-wasm/**"
+  - "**/node_modules/node-unrar-js/**"
+extraFiles:
+  - from: LICENSE
+    to: LICENSE.txt
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+# The UI is English-only; other Chromium locales only add size.
+electronLanguages:
+  - en-US
+# Electron fuses: turn off runtime features COMIX never uses.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+fileAssociations:
+  - ext: cbr
+    name: COMIX Comic Book RAR
+    description: Comic Book RAR Archive
+    icon: build/icon.ico
+  - ext: cbz
+    name: COMIX Comic Book ZIP
+    description: Comic Book ZIP Archive
+    icon: build/icon.ico
+  - ext: cb7
+    name: COMIX Comic Book 7z
+    description: Comic Book 7-Zip Archive
+    icon: build/icon.ico
+  - ext: cbt
+    name: COMIX Comic Book TAR
+    description: Comic Book TAR Archive
+    icon: build/icon.ico
+nsis:
+  artifactName: COMIX-Setup-${version}.exe
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: COMIX
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  uninstallDisplayName: COMIX
+  license: LICENSE
+portable:
+  artifactName: COMIX-Portable-${version}.exe

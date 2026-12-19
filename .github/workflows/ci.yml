@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check shipped dependencies for known vulnerabilities
+        run: npm audit --omit=dev
+
+      - name: Build
+        run: npm run build
+
+      - name: Type-check the renderer
+        run: npx tsc -p tsconfig.renderer.json --noEmit
+
+      - name: Unit and security tests
+        run: npm test
+
+      - name: End-to-end test (development build)
+        run: node tests/e2e-electron.mjs
+
+      - name: Package installer and portable build
+        run: npx electron-builder --win --publish never
+
+      - name: End-to-end test (packaged app)
+        run: node tests/e2e-packaged.mjs
+
+      - name: Install, test and uninstall on a clean runner
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          ./tests/installer-test.ps1 -Installer "release/COMIX-Setup-$version.exe" -Version $version
+
+      - name: Upload test builds
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comix-windows-test-build
+          path: |
+            release/COMIX-Setup-*.exe
+            release/COMIX-Portable-*.exe
+          retention-days: 7

@@ -1,0 +1,100 @@
+name: Release
+
+# Builds, tests and attests a release when a version tag (v1.2.3) is pushed, then creates a
+# DRAFT GitHub release. A maintainer checks the draft and publishes it by hand.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build, test and draft release
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # create the draft release
+      id-token: write # sign the build provenance attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check the tag matches package.json
+        id: version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne $env:TAG) { throw "Tag $env:TAG does not match package.json version $version" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check shipped dependencies for known vulnerabilities
+        run: npm audit --omit=dev
+
+      - name: Build
+        run: npm run build
+
+      - name: Type-check the renderer
+        run: npx tsc -p tsconfig.renderer.json --noEmit
+
+      - name: Unit and security tests
+        run: npm test
+
+      - name: End-to-end test (development build)
+        run: node tests/e2e-electron.mjs
+
+      - name: Package installer and portable build
+        run: npx electron-builder --win --publish never
+
+      - name: End-to-end test (packaged app)
+        run: node tests/e2e-packaged.mjs
+
+      - name: End-to-end test (portable build)
+        shell: pwsh
+        run: node tests/e2e-packaged.mjs "release/COMIX-Portable-${{ steps.version.outputs.version }}.exe"
+
+      - name: Install, test and uninstall on a clean runner
+        shell: pwsh
+        run: ./tests/installer-test.ps1 -Installer "release/COMIX-Setup-${{ steps.version.outputs.version }}.exe" -Version "${{ steps.version.outputs.version }}"
+
+      - name: Write checksums
+        shell: pwsh
+        working-directory: release
+        run: |
+          $files = Get-ChildItem COMIX-Setup-*.exe, COMIX-Portable-*.exe
+          $lines = $files | ForEach-Object { "$((Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          [IO.File]::WriteAllLines("$PWD/SHA256SUMS.txt", $lines)
+          Get-Content SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release/COMIX-Setup-*.exe
+            release/COMIX-Portable-*.exe
+
+      - name: Create draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          node scripts/release-notes.mjs $env:VERSION release/SHA256SUMS.txt $env:RUN_URL $env:REPO > release/notes.md
+          gh release create $env:TAG --draft --verify-tag --title "COMIX $env:VERSION" --notes-file release/notes.md `
+            "release/COMIX-Setup-$env:VERSION.exe" "release/COMIX-Portable-$env:VERSION.exe" release/SHA256SUMS.txt

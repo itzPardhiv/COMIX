@@ -1,0 +1,40 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Please don't attach copyrighted comics.** Describe the file instead, or reproduce the problem with a file you made yourself.
+        Security problems go through [private reporting](https://github.com/itzPardhiv/COMIX/security/advisories/new), not public issues.
+  - type: input
+    id: version
+    attributes:
+      label: COMIX version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Which download?
+      options: [Installer, Portable, Built from source]
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what happened instead, and any error message.
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: About the file (if a file fails to open)
+      description: Format, roughly how many pages, size, and what created it if you know.
