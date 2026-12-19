@@ -4,7 +4,7 @@ All notable changes to COMIX are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.1] - 2026-12-19
+## [1.0.2] - 2026-12-19
 
 First public release.
 
@@ -37,6 +37,15 @@ First public release.
   checksums and a build provenance attestation. The builds are not code-signed.
 - Each launch of the portable executable unpacks into its own private folder, so opening a
   second comic while COMIX is running can't disturb the running copy.
+- Works from any install or unpack folder, including paths with Windows short names (`~`),
+  brackets or `#`.
+
+## [1.0.1] - 2026-12-19 (not released)
+
+Tagged but never published. The release checks found that when COMIX ran from a folder whose
+path contains characters such as `~` (as when the portable build unpacks into a Windows
+short-name temp folder), it rejected requests from its own window, so no comic could be
+opened. Fixed in 1.0.2.
 
 ## [1.0.0] - 2026-12-19 (not released)
 
@@ -44,5 +53,6 @@ Tagged but never published. The release checks found that, in the portable build
 a second comic while COMIX was running could delete files the running copy still needed.
 Fixed in 1.0.1.
 
-[1.0.1]: https://github.com/itzPardhiv/COMIX/releases/tag/v1.0.1
+[1.0.2]: https://github.com/itzPardhiv/COMIX/releases/tag/v1.0.2
+[1.0.1]: https://github.com/itzPardhiv/COMIX/tree/v1.0.1
 [1.0.0]: https://github.com/itzPardhiv/COMIX/tree/v1.0.0

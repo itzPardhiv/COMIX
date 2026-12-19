@@ -117,9 +117,9 @@ Each release lists SHA-256 checksums in `SHA256SUMS.txt`, and the files are buil
 Actions with a signed build provenance attestation:
 
 ```powershell
-Get-FileHash .\COMIX-Setup-1.0.1.exe -Algorithm SHA256
+Get-FileHash .\COMIX-Setup-1.0.2.exe -Algorithm SHA256
 ```
 
 ```powershell
-gh attestation verify .\COMIX-Setup-1.0.1.exe --repo itzPardhiv/COMIX
+gh attestation verify .\COMIX-Setup-1.0.2.exe --repo itzPardhiv/COMIX
 ```
