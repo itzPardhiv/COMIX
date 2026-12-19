@@ -63,15 +63,21 @@ $uninstaller = Join-Path $installDir 'Uninstall COMIX.exe'
 Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait
 # The NSIS uninstaller re-launches itself from %TEMP%, so wait for the files to disappear.
 $deadline = (Get-Date).AddMinutes(2)
-while ((Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
-Start-Sleep -Seconds 2
+while (((Test-Path $exe) -or (Get-Process -Name 'Un_A', 'Au_' -ErrorAction SilentlyContinue)) -and (Get-Date) -lt $deadline) {
+  Start-Sleep -Milliseconds 500
+}
 
 Assert-True (-not (Test-Path $exe)) 'COMIX.exe removed'
 Assert-True (-not (Test-Path $startMenuLink)) 'Start menu shortcut removed'
 Assert-True (-not (Test-Path $desktopLink)) 'desktop shortcut removed'
 Assert-True ($null -eq (Get-ComixUninstallEntry)) 'Apps & features entry removed'
-foreach ($ext in '.cbr', '.cbz', '.cb7', '.cbt') {
-  $progId = (Get-ItemProperty "HKCU:\Software\Classes\$ext" -ErrorAction SilentlyContinue).'(default)'
-  Assert-True ($progId -notlike 'COMIX*') "$ext no longer opens with COMIX"
+$progIds = @{ '.cbr' = 'COMIX Comic Book RAR'; '.cbz' = 'COMIX Comic Book ZIP'; '.cb7' = 'COMIX Comic Book 7z'; '.cbt' = 'COMIX Comic Book TAR' }
+foreach ($ext in $progIds.Keys) {
+  $progId = $progIds[$ext]
+  Assert-True (-not (Test-Path "HKCU:\Software\Classes\$progId")) "$progId file class removed"
+  $openWith = Get-ItemProperty "HKCU:\Software\Classes\$ext\OpenWithProgids" -ErrorAction SilentlyContinue
+  Assert-True ($null -eq $openWith -or $null -eq $openWith.$progId) "$ext 'Open with' entry removed"
+  $default = (Get-ItemProperty "HKCU:\Software\Classes\$ext" -ErrorAction SilentlyContinue).'(default)'
+  Assert-True ($default -ne $progId) "$ext no longer points at COMIX"
 }
 Write-Host 'Installer verification PASSED.'
