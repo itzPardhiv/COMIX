@@ -85,11 +85,36 @@ async function connect(port) {
 
 /** Opens a file the way Windows does for an associated file type: by running COMIX.exe <file>. */
 async function openViaCommandLine(userDataDir, file) {
-  await new Promise((resolve, reject) => {
+  const started = Date.now();
+  const code = await new Promise((resolve, reject) => {
     const relay = spawn(EXE, [`--user-data-dir=${userDataDir}`, file], { stdio: 'ignore' });
     relay.once('error', reject);
-    relay.once('exit', () => resolve());
+    relay.once('exit', (c) => resolve(c));
   });
+  return { code, ms: Date.now() - started };
+}
+
+/** Prints what is going on when a relayed file did not show up (CI diagnostics). */
+async function dumpDiagnostics(browser, page, relay) {
+  console.error(`  relay exit code ${relay.code} after ${relay.ms} ms`);
+  try {
+    const pages = browser.contexts().flatMap((c) => c.pages()).map((p) => p.url());
+    console.error(`  windows: ${JSON.stringify(pages)}`);
+    const text = await page.evaluate(() => document.body.innerText.slice(0, 600));
+    console.error(`  window text: ${JSON.stringify(text)}`);
+  } catch (err) {
+    console.error(`  could not read the window: ${err}`);
+  }
+  try {
+    const out = execFileSync(
+      'powershell.exe',
+      ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'COMIX*' } | ForEach-Object { \"$($_.ProcessId) parent=$($_.ParentProcessId) $($_.CommandLine)\" }"],
+      { encoding: 'utf8' }
+    );
+    console.error(`  processes:\n${out.split(/\r?\n/).filter(Boolean).map((l) => '    ' + l.slice(0, 400)).join('\n')}`);
+  } catch (err) {
+    console.error(`  could not list processes: ${err}`);
+  }
 }
 
 function comixProcessIds() {
@@ -243,9 +268,14 @@ async function run() {
     requests.length = 0;
     consoleErrors.length = 0;
     for (const [file, badge] of FORMATS) {
-      await openViaCommandLine(userDataDir, path.join(FIXTURES_DIR, file));
+      const relay = await openViaCommandLine(userDataDir, path.join(FIXTURES_DIR, file));
       const title = path.parse(file).name;
-      await page.waitForSelector(`header :text("${title}")`, { timeout: 20000 });
+      try {
+        await page.waitForSelector(`header :text("${title}")`, { timeout: 20000 });
+      } catch (err) {
+        await dumpDiagnostics(browser, page, relay);
+        throw err;
+      }
       if (badge === 'PDF') {
         await page.waitForFunction(() => {
           const c = document.querySelector('canvas');
