@@ -52,6 +52,12 @@ jobs:
       - name: End-to-end test (packaged app)
         run: node tests/e2e-packaged.mjs
 
+      - name: End-to-end test (portable build)
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          node tests/e2e-packaged.mjs "release/COMIX-Portable-$version.exe"
+
       - name: Install, test and uninstall on a clean runner
         shell: pwsh
         run: |
