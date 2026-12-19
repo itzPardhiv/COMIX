@@ -2,7 +2,7 @@
 # test against the installed copy, uninstalls, and checks that everything was removed.
 # Intended for a clean Windows machine (the GitHub Actions runner).
 #
-# Usage: pwsh tests/installer-test.ps1 -Installer release\COMIX-Setup-1.0.0.exe -Version 1.0.0
+# Usage: pwsh tests/installer-test.ps1 -Installer release\COMIX-Setup-1.0.1.exe -Version 1.0.1
 param(
   [Parameter(Mandatory = $true)][string]$Installer,
   [Parameter(Mandatory = $true)][string]$Version
