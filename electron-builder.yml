@@ -80,5 +80,6 @@ nsis:
   uninstallerIcon: build/icon.ico
   uninstallDisplayName: COMIX
   license: LICENSE
+  include: build/installer.nsh
 portable:
   artifactName: COMIX-Portable-${version}.exe
