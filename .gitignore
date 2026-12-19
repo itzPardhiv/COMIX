@@ -42,3 +42,6 @@ desktop.ini
 !tests/fixtures/*.cb7
 !tests/fixtures/*.cbt
 !tests/fixtures/_raw_pages/Thumbs.db
+
+# Launch drafts (LinkedIn post etc.), kept local
+launch/
