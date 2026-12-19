@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type {
   ComicFormat,
   FitMode,
@@ -36,10 +37,32 @@ export function isAllowedAppOrigin(
         return true;
       }
     }
-    const expectedParsed = new URL(expectedIndexFileUrl);
-    return parsed.protocol === 'file:' && parsed.pathname.toLowerCase() === expectedParsed.pathname.toLowerCase();
+    if (parsed.protocol !== 'file:') {
+      return false;
+    }
+    // Compare decoded file paths, not encoded URL text: Node's pathToFileURL and Chromium
+    // percent-encode some characters differently (e.g. "~" in Windows short names such as
+    // RUNNER~1, brackets, "#"), which would otherwise reject the app's own window.
+    const actualPath = comparableFilePath(parsed);
+    const expectedPath = comparableFilePath(new URL(expectedIndexFileUrl));
+    return actualPath !== null && actualPath === expectedPath;
   } catch {
     return false;
+  }
+}
+
+function comparableFilePath(url: URL): string | null {
+  if (url.protocol !== 'file:' || (url.host !== '' && url.host !== 'localhost')) {
+    return null;
+  }
+  const bare = new URL(url.href);
+  bare.search = '';
+  bare.hash = '';
+  try {
+    const resolved = path.resolve(fileURLToPath(bare));
+    return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+  } catch {
+    return null;
   }
 }
 

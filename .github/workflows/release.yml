@@ -62,6 +62,14 @@ jobs:
       - name: End-to-end test (packaged app)
         run: node tests/e2e-packaged.mjs
 
+      - name: End-to-end test (app in a folder with unusual characters)
+        shell: pwsh
+        run: |
+          # Short names like RUNNER~1, brackets and "#" are encoded differently by Node and Chromium.
+          $dir = Join-Path $env:RUNNER_TEMP 'COMIX~1 [test] #2'
+          Copy-Item -Recurse release/win-unpacked $dir
+          node tests/e2e-packaged.mjs (Join-Path $dir 'COMIX.exe')
+
       - name: End-to-end test (portable build)
         shell: pwsh
         run: node tests/e2e-packaged.mjs "release/COMIX-Portable-${{ steps.version.outputs.version }}.exe"
