@@ -125,7 +125,7 @@ export function TopToolbar({
           <div className="w-5 h-5 rounded-md bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 flex items-center justify-center shadow-[0_0_14px_rgba(245,158,11,0.38),inset_0_1px_0_rgba(255,255,255,0.4)]">
             <span className="text-[10px] font-black tracking-tighter text-zinc-950">C</span>
           </div>
-          <span className="text-xs font-bold tracking-[0.18em] text-zinc-100 hidden sm:inline">
+          <span className={`text-xs font-bold tracking-[0.18em] text-zinc-100 hidden ${comic ? 'xl:inline' : 'sm:inline'}`}>
             COMIX
           </span>
         </div>
@@ -140,7 +140,7 @@ export function TopToolbar({
           className="h-7 px-2.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] active:scale-[0.98] text-zinc-100 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
         >
           <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
-          <span>Open</span>
+          <span className={comic ? 'hidden xl:inline' : ''}>Open</span>
         </button>
 
         <button
@@ -153,7 +153,7 @@ export function TopToolbar({
           className="h-7 px-2 rounded-lg hover:bg-white/[0.08] text-zinc-300 hover:text-zinc-100 text-xs flex items-center gap-1.5 transition cursor-pointer"
         >
           <Clock className="w-3.5 h-3.5 text-zinc-400" />
-          <span className="hidden md:inline">Recent</span>
+          <span className={comic ? 'hidden lg:inline' : 'hidden md:inline'}>Recent</span>
           {recentCount > 0 && (
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/[0.08] text-zinc-400 tabular-nums">
               {recentCount}
@@ -167,7 +167,7 @@ export function TopToolbar({
               {FORMAT_LABELS[comic.format] ?? comic.format.toUpperCase()}
             </span>
             <span
-              className="text-xs font-medium text-zinc-200 truncate max-w-[140px] lg:max-w-[260px]"
+              className="text-xs font-medium text-zinc-200 truncate min-w-[64px] max-w-[140px] lg:max-w-[260px]"
               title={comic.filePath}
             >
               {comic.title}
@@ -183,7 +183,8 @@ export function TopToolbar({
                 className="h-6 px-2 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-[11px] text-zinc-300 hover:text-white flex items-center gap-1 transition cursor-pointer shrink-0"
               >
                 <FileImage className="w-3 h-3 text-amber-400" />
-                <span>Folder ({comic.siblingImageCount})</span>
+                <span className="hidden xl:inline">Folder ({comic.siblingImageCount})</span>
+                <span className="xl:hidden tabular-nums">{comic.siblingImageCount}</span>
               </button>
             )}
           </div>
@@ -269,7 +270,7 @@ export function TopToolbar({
               }`}
             >
               <ArrowLeftRight className="w-3 h-3" />
-              <span>{rtl ? 'RTL' : 'LTR'}</span>
+              <span className="hidden lg:inline">{rtl ? 'RTL' : 'LTR'}</span>
             </button>
 
             {/* Zoom & Fit Controls */}
@@ -282,7 +283,7 @@ export function TopToolbar({
                 }}
                 title="Zoom Out (-)"
                 aria-label="Zoom Out"
-                className="h-6 w-6 rounded-md flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
+                className="h-6 w-6 rounded-md hidden lg:flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
@@ -315,7 +316,7 @@ export function TopToolbar({
                 }}
                 title="Zoom In (+)"
                 aria-label="Zoom In"
-                className="h-6 w-6 rounded-md flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
+                className="h-6 w-6 rounded-md hidden lg:flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
@@ -396,7 +397,7 @@ export function TopToolbar({
                 }}
                 title="Comic Info & Metadata (I)"
                 aria-label="Comic Info"
-                className="h-7 w-7 rounded-lg bg-white/[0.045] hover:bg-white/[0.11] border border-white/[0.08] flex items-center justify-center text-zinc-300 hover:text-white transition cursor-pointer"
+                className="h-7 w-7 rounded-lg bg-white/[0.045] hover:bg-white/[0.11] border border-white/[0.08] hidden lg:flex items-center justify-center text-zinc-300 hover:text-white transition cursor-pointer"
               >
                 <Info className="w-3.5 h-3.5" />
               </button>

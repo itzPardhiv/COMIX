@@ -221,6 +221,21 @@ async function run() {
       assert.match(txt.replace(/\s+/g, ' '), /1\s*\/\s*6/);
     }
 
+    // Narrow windows: at the 780 px minimum width the toolbar must not overlap and the title stays readable.
+    const originalSize = await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getSize());
+    for (const width of [780, 1024]) {
+      await electronApp.evaluate(({ BrowserWindow }, w) => BrowserWindow.getAllWindows()[0].setSize(w, 700), width);
+      await win.waitForTimeout(250);
+      const layout = await win.evaluate(() => {
+        const header = document.querySelector('header');
+        const title = header.querySelector('span[title]');
+        return { titleWidth: title.getBoundingClientRect().width, overflow: header.scrollWidth - header.clientWidth };
+      });
+      assert.ok(layout.titleWidth >= 60, `Title squeezed to ${layout.titleWidth}px at ${width}px wide`);
+      assert.ok(layout.overflow <= 0, `Toolbar overflows by ${layout.overflow}px at ${width}px wide`);
+    }
+    await electronApp.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setSize(w, h), originalSize);
+
     for (const imgFile of ['sample_01.jpg', 'sample_02.png', 'sample_03.webp']) {
       await openViaUiPicker(electronApp, win, [path.join(FIXTURES_DIR, imgFile)], 'toolbar');
       await win.waitForSelector('header :text("IMG")', { timeout: 5000 });
