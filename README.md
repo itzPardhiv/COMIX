@@ -27,14 +27,14 @@ Requires Windows 10 or 11 (64-bit).
 > check that the file is the one published here:
 >
 > ```powershell
-> Get-FileHash .\COMIX-Setup-1.0.1.exe -Algorithm SHA256
+> Get-FileHash .\COMIX-Setup-1.0.2.exe -Algorithm SHA256
 > ```
 >
 > The hash must match the line for that file in `SHA256SUMS.txt` on the release page. Every
 > release is built by GitHub Actions from this repository and carries a
 > [build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations).
 > With the GitHub CLI you can verify it like this:
-> `gh attestation verify COMIX-Setup-1.0.1.exe --repo itzPardhiv/COMIX`
+> `gh attestation verify COMIX-Setup-1.0.2.exe --repo itzPardhiv/COMIX`
 
 ### Uninstall
 
