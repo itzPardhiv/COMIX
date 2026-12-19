@@ -4,7 +4,7 @@ All notable changes to COMIX are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - 2026-12-19
+## [1.0.1] - 2026-12-19
 
 First public release.
 
@@ -35,5 +35,14 @@ First public release.
 
 - Windows x64 NSIS installer and portable executable, built by GitHub Actions with SHA-256
   checksums and a build provenance attestation. The builds are not code-signed.
+- Each launch of the portable executable unpacks into its own private folder, so opening a
+  second comic while COMIX is running can't disturb the running copy.
 
-[1.0.0]: https://github.com/itzPardhiv/COMIX/releases/tag/v1.0.0
+## [1.0.0] - 2026-12-19 (not released)
+
+Tagged but never published. The release checks found that, in the portable build, opening
+a second comic while COMIX was running could delete files the running copy still needed.
+Fixed in 1.0.1.
+
+[1.0.1]: https://github.com/itzPardhiv/COMIX/releases/tag/v1.0.1
+[1.0.0]: https://github.com/itzPardhiv/COMIX/tree/v1.0.0
