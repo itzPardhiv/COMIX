@@ -83,3 +83,8 @@ nsis:
   include: build/installer.nsh
 portable:
   artifactName: COMIX-Portable-${version}.exe
+  # Unpack every launch into its own private temp folder. With the default (one fixed folder
+  # per build), opening a second comic while COMIX is running re-extracts into, and then
+  # deletes, the folder the running copy uses. electron-builder 26 only honours this as
+  # `true`: its documented `false` value falls back to the fixed folder.
+  unpackDirName: true
