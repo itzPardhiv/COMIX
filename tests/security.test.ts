@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import tar from 'tar-stream';
 import zlib from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -262,6 +263,16 @@ describe('COMIX Security: IPC Origin & Payload Validation', () => {
     expect(isAllowedAppOrigin('file:///C:/Windows/win.ini', expected)).toBe(false);
     expect(isAllowedAppOrigin('https://evil.example/', expected)).toBe(false);
     expect(isAllowedAppOrigin('about:blank', expected)).toBe(false);
+
+    // Node's pathToFileURL and Chromium encode some characters differently; the app's own
+    // window must still be recognised (regression: portable build under %TEMP%\RUNNER~1).
+    const tricky = pathToFileURL('C:\\Users\\RUNNER~1\\Temp\\ns1.tmp\\app [x] #1\\dist\\index.html').href;
+    expect(tricky).toContain('%7E');
+    expect(isAllowedAppOrigin('file:///C:/Users/RUNNER~1/Temp/ns1.tmp/app%20[x]%20%231/dist/index.html', tricky)).toBe(true);
+    expect(isAllowedAppOrigin('file:///c:/users/runner~1/temp/ns1.tmp/app%20[x]%20%231/dist/index.html#/x', tricky)).toBe(true);
+    expect(isAllowedAppOrigin('file:///C:/Users/RUNNER~1/Temp/ns1.tmp/app%20[x]%20%231/dist/other.html', tricky)).toBe(false);
+    expect(isAllowedAppOrigin('file:///C:/Users/RUNNER~1/Temp/ns1.tmp/app%20[x]%20%231/dist/sub/../../index.html', tricky)).toBe(false);
+    expect(isAllowedAppOrigin('file://evil-host/C:/Users/RUNNER~1/Temp/ns1.tmp/app%20[x]%20%231/dist/index.html', tricky)).toBe(false);
 
     expect(isBlockedOutboundUrl('https://example.com/tracker')).toBe(true);
     expect(isBlockedOutboundUrl('http://192.168.1.10/upload')).toBe(true);
