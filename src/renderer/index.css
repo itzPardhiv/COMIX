@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --comix-bg: #070709;
+    --comix-surface: rgba(14, 14, 19, 0.86);
+    --comix-border: rgba(255, 255, 255, 0.08);
+    --comix-accent: #f59e0b;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #070709;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+}
+
+.app-drag-region {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Subtle halftone texture for welcome backdrop */
+.bg-comix-halftone {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, black 20%, transparent 80%);
+}
+
+/* Custom sleek dark scrollbar for vertical reading & recents */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Subtle cinematic page entrance transitions */
+@keyframes comixFadeScale {
+  from {
+    opacity: 0.4;
+    transform: scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes comixSlideNextLtr {
+  from {
+    opacity: 0.3;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes comixSlidePrevLtr {
+  from {
+    opacity: 0.3;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes comixToastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.animate-page-fade {
+  animation: comixFadeScale 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-page-next-ltr {
+  animation: comixSlideNextLtr 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-page-prev-ltr {
+  animation: comixSlidePrevLtr 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-toast-pop {
+  transform: translate(-50%, 0);
+  animation: comixToastPop 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Custom range scrubber track styling */
+input[type="range"].comix-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].comix-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #fbbf24;
+  border: 2px solid #09090b;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+input[type="range"].comix-scrubber::-webkit-slider-thumb:hover {
+  transform: scale(1.22);
+  background: #fde68a;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.85);
+}
