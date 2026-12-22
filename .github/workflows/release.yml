@@ -84,7 +84,8 @@ jobs:
         run: |
           $files = Get-ChildItem COMIX-Setup-*.exe, COMIX-Portable-*.exe
           $lines = $files | ForEach-Object { "$((Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
-          [IO.File]::WriteAllLines("$PWD/SHA256SUMS.txt", $lines)
+          # LF line endings, so "sha256sum -c" can read the file.
+          [IO.File]::WriteAllText("$PWD/SHA256SUMS.txt", ($lines -join "`n") + "`n")
           Get-Content SHA256SUMS.txt
 
       - name: Attest build provenance
