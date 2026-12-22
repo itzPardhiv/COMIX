@@ -14,8 +14,10 @@ if (!version || !sumsFile || !runUrl || !repo) {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const changelog = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
-const escaped = version.replace(/\./g, '\\.');
-const section = changelog.match(new RegExp(`^## \\[${escaped}\\][^\\n]*\\n([\\s\\S]*?)(?=^## |^\\[[^\\]]+\\]:)`, 'm'));
+const lines = changelog.split(/\r?\n/);
+const start = lines.findIndex((line) => line.startsWith(`## [${version}]`));
+const length = lines.slice(start + 1).findIndex((line) => /^## |^\[[^\]]+\]:/.test(line));
+const section = start < 0 ? '' : lines.slice(start + 1, length < 0 ? undefined : start + 1 + length).join('\n').trim();
 if (!section) {
   console.error(`CHANGELOG.md has no section for ${version}`);
   process.exit(1);
@@ -24,7 +26,7 @@ const sums = fs.readFileSync(sumsFile, 'utf8').replace(/\r/g, '').trim();
 const setup = `COMIX-Setup-${version}.exe`;
 const portable = `COMIX-Portable-${version}.exe`;
 
-process.stdout.write(`${section[1].trim()}
+process.stdout.write(`${section}
 
 ## Which file to download
 

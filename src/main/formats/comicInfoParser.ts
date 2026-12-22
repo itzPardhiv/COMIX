@@ -1,21 +1,23 @@
 import type { ComicMetadata } from '../../shared/types';
 
-function decodeXmlEntities(value: string): string {
-  return value
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_m, code) => String.fromCharCode(Number.parseInt(code, 10)))
-    .trim();
+const NAMED_ENTITIES: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+
+/** Decodes each entity once, in a single pass, so "&amp;lt;" becomes "&lt;" and not "<". */
+export function decodeXmlEntities(value: string): string {
+  return value.replace(/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(lt|gt|amp|quot|apos));/gi, (match, hex, dec, name) => {
+    if (name) {
+      return NAMED_ENTITIES[name.toLowerCase()];
+    }
+    const code = hex ? Number.parseInt(hex, 16) : Number.parseInt(dec, 10);
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+  });
 }
 
 function readTag(xml: string, tagName: string): string | undefined {
   const re = new RegExp(`<${tagName}\\b[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'i');
   const match = re.exec(xml);
   if (!match) return undefined;
-  const cleaned = decodeXmlEntities(match[1]);
+  const cleaned = decodeXmlEntities(match[1]).trim();
   return cleaned || undefined;
 }
 

@@ -6,6 +6,7 @@ import tar from 'tar-stream';
 import zlib from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ArchiveManager } from '../src/main/formats/archiveManager';
+import { decodeXmlEntities, parseComicInfoXml } from '../src/main/formats/comicInfoParser';
 import { ARCHIVE_LIMITS, resolveSafeChildPath, streamToBuffer } from '../src/main/formats/helpers';
 import { isComicImageEntry, isSafeArchivePath } from '../src/main/formats/naturalSort';
 import {
@@ -257,6 +258,14 @@ describe('COMIX Security: Path Traversal, ZIP-Slip, Symlinks & Bombs', () => {
 });
 
 describe('COMIX Security: IPC Origin & Payload Validation', () => {
+  it('decodes XML entities in ComicInfo exactly once', () => {
+    expect(decodeXmlEntities('Tom &amp; Jerry &lt;3 &#39;hi&#x27; &#x1F600;')).toBe("Tom & Jerry <3 'hi' \u{1F600}");
+    expect(decodeXmlEntities('&amp;lt;b&amp;gt; &amp;quot;')).toBe('&lt;b&gt; &quot;');
+    expect(decodeXmlEntities('&#0; &#x110000; &bogus;')).toBe('&#0; &#x110000; &bogus;');
+    const info = parseComicInfoXml(Buffer.from('<ComicInfo><Title>\n  Rust &amp;amp; Rain \n</Title></ComicInfo>'));
+    expect(info?.title).toBe('Rust &amp; Rain');
+  });
+
   it('validates allowed origins and blocks outbound HTTP/HTTPS/WS URLs', () => {
     const expected = 'file:///C:/Program%20Files/COMIX/resources/app.asar/dist/index.html';
     expect(isAllowedAppOrigin('file:///C:/Program%20Files/COMIX/resources/app.asar/dist/index.html', expected)).toBe(true);
