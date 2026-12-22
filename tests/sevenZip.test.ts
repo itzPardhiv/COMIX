@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+import crypto, { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -126,12 +126,15 @@ describe('Sandboxed 7-Zip engine (7z-wasm)', () => {
   });
 
   it('terminates a job that exceeds its timeout and recovers for the next job', async () => {
-    const archive = await build7z('timeout.cb7', { 'p1.jpg': PAGE_JPG });
+    // Maximum compression of 24 MB of noise takes seconds, so the 50 ms limit always wins.
+    // (A quick job with a 1 ms limit is a race that a fast machine can win.)
+    const srcDir = fs.mkdtempSync(path.join(workDir, 'slow-'));
+    fs.writeFileSync(path.join(srcDir, 'noise.bin'), randomBytes(24 * 1024 * 1024));
     await expect(
       run7z({
-        args: ['l', '-slt', '-t7z', `/in/${path.basename(archive)}`],
-        readOnlyMounts: [{ hostDir: workDir, mountPoint: '/in' }],
-        timeoutMs: 1,
+        args: ['a', '-t7z', '-mx=9', '/w/noise.7z', '/w/noise.bin'],
+        writableMounts: [{ hostDir: srcDir, mountPoint: '/w' }],
+        timeoutMs: 50,
       })
     ).rejects.toThrow(/too long/);
     const after = await run7z({ args: ['i'] });
