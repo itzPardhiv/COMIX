@@ -4,55 +4,49 @@ All notable changes to COMIX are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.2] - 2026-12-19
+## [1.1.0] - 2026-12-22
 
 First public release.
 
 ### Reading
 
-- Opens CBR (RAR 4/5, solid and non-solid), CBZ, CB7, CBT (plain, gzip, bzip2, xz), PDF, and
-  JPG/PNG/WEBP images or folders of images. Formats are detected from file contents.
-- Single-page, two-page (with solo cover) and continuous vertical layouts.
-- Manga right-to-left mode, applied to spreads, arrow keys, click zones and the page slider.
-  It is picked up automatically from `ComicInfo.xml`.
-- Fit to screen, width or height, actual size, smooth zoom, a magnifier loupe and rotation.
-- Saves your last page, layout, zoom, bookmarks and colour settings for each comic.
-- Recent list with cover thumbnails, a page and bookmark grid, auto-read, fullscreen,
-  eye-comfort colour controls and keyboard shortcuts.
+- Opens CBR (RAR 4 and 5), CBZ, CB7, CBT (plain, gzip, bzip2, xz), PDF, and JPG, PNG and WEBP
+  pictures or folders of pictures. The format is detected from the file's contents.
+- One page, two pages (with the cover on its own if you like) or continuous scrolling.
+- Manga mode, right to left, for spreads, arrow keys, click areas and the page slider. It turns
+  on by itself when `ComicInfo.xml` asks for it.
+- Fit to screen, width or height, actual size, smooth zoom, a magnifier and rotation.
+- Remembers your page, layout, zoom, bookmarks and colour settings for each comic.
+- A home screen with the covers of your recent comics, a grid of all pages, automatic page
+  turning, full screen, colour adjustments and keyboard shortcuts.
+
+### Look
+
+- Redesigned since the earlier test builds: flat colours, larger covers, a simpler toolbar and a
+  new icon. Pages are shown exactly as drawn, with no shading over the middle of a spread.
+- Fit to screen uses the full width of the window.
 
 ### Privacy and security
 
-- Fully offline: no accounts, telemetry, analytics or update checks, and all web requests
-  are blocked.
-- Hardened Electron: sandboxed, context-isolated renderer, strict CSP, validated IPC,
-  blocked navigation, pop-ups and permissions, and restrictive Electron fuses.
-- Archive safety: path-traversal and link protection, size, entry, page and time limits,
-  and clear messages for encrypted, damaged or unsupported files.
-- RAR and 7-Zip decoding uses WebAssembly engines on worker threads (UnRAR via
-  node-unrar-js, and 7-Zip 24.09 via 7z-wasm). No external programs are launched.
+- Works offline, with no accounts, telemetry, analytics or update checks. All web requests are
+  blocked.
+- Sandboxed, context-isolated window with a strict Content Security Policy, checked messages
+  between processes, and blocked navigation, pop-ups and permissions.
+- Archives are checked for path traversal and links, and have size, page-count and time limits.
+  Encrypted, damaged and unsupported files get a clear message.
+- RAR and 7-Zip files are read by WebAssembly engines on worker threads. No other programs are
+  started.
 
-### Distribution
+### Download
 
-- Windows x64 NSIS installer and portable executable, built by GitHub Actions with SHA-256
-  checksums and a build provenance attestation. The builds are not code-signed.
-- Each launch of the portable executable unpacks into its own private folder, so opening a
-  second comic while COMIX is running can't disturb the running copy.
-- Works from any install or unpack folder, including paths with Windows short names (`~`),
-  brackets or `#`.
+- An installer and a portable version for 64-bit Windows, built by GitHub Actions with SHA-256
+  checksums and a build provenance attestation. They are not code-signed.
 
-## [1.0.1] - 2026-12-19 (not released)
+## 1.0.0 to 1.0.2 (not released)
 
-Tagged but never published. The release checks found that when COMIX ran from a folder whose
-path contains characters such as `~` (as when the portable build unpacks into a Windows
-short-name temp folder), it rejected requests from its own window, so no comic could be
-opened. Fixed in 1.0.2.
+These versions were tagged while testing the release process, and none was published. Testing
+them found two bugs in the portable version, both fixed before 1.1.0: opening a second comic
+could delete files the running copy still needed (1.0.0), and no comic would open when the path
+to COMIX contained characters such as `~` (1.0.1).
 
-## [1.0.0] - 2026-12-19 (not released)
-
-Tagged but never published. The release checks found that, in the portable build, opening
-a second comic while COMIX was running could delete files the running copy still needed.
-Fixed in 1.0.1.
-
-[1.0.2]: https://github.com/itzPardhiv/COMIX/releases/tag/v1.0.2
-[1.0.1]: https://github.com/itzPardhiv/COMIX/tree/v1.0.1
-[1.0.0]: https://github.com/itzPardhiv/COMIX/tree/v1.0.0
+[1.1.0]: https://github.com/itzPardhiv/COMIX/releases/tag/v1.1.0

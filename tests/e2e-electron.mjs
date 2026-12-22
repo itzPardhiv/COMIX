@@ -36,7 +36,7 @@ async function openViaUiPicker(electronApp, win, filePaths, trigger = 'toolbar')
   } else if (trigger === 'shortcut') {
     await win.keyboard.press('Control+o');
   } else {
-    await win.click('button[title="Open Comic File (Ctrl+O)"]');
+    await win.click('button[title="Open a comic (Ctrl+O)"]');
   }
 }
 
@@ -116,7 +116,7 @@ async function run() {
     await win.waitForSelector('button:has-text("Fit")', { timeout: 3000 });
 
     // Double-page mode -> should render 2 images (pages index 1 and 2)
-    await win.click('button[title="Double Page Mode (2)"]');
+    await win.click('button[title="Two pages (2)"]');
     await waitForLoadedImage(win, 2);
     const ltrSrcs = await win.locator('img').evaluateAll((els) => els.map((e) => e.getAttribute('src')));
     assert.equal(ltrSrcs.length, 2);
@@ -149,26 +149,26 @@ async function run() {
 
     // Reset RTL back to LTR and switch to Vertical Scrolling Mode
     await win.keyboard.press('m');
-    await win.click('button[title="Vertical Scrolling Mode (3)"]');
+    await win.click('button[title="Scroll (3)"]');
     await waitForLoadedImage(win, 2);
     await win.waitForTimeout(120);
     await win.screenshot({ path: path.join(SCREENSHOT_DIR, '04-vertical.png') });
 
     // Switch back to Single Page mode
-    await win.click('button[title="Single Page Mode (1)"]');
+    await win.click('button[title="One page (1)"]');
     await waitForLoadedImage(win, 1);
 
     // Advanced features: Bookmark (B), Pages Grid (G), Display Tools, Rotate (R), Loupe (L), Info (I)
     await win.keyboard.press('b');
     await win.waitForSelector('text=Bookmarked page', { timeout: 3000 });
     await win.keyboard.press('g');
-    await win.waitForSelector('text=Pages & Bookmarks', { timeout: 3000 });
+    await win.waitForSelector('.dialog h2:has-text("Pages")', { timeout: 3000 });
     await win.waitForSelector('button:has-text("Bookmarks (1)")', { timeout: 3000 });
     await win.screenshot({ path: path.join(SCREENSHOT_DIR, '07-page-grid.png') });
     await win.keyboard.press('Escape');
 
-    await win.click('button[title="Display, Color & Reader Tools"]');
-    await win.waitForSelector('text=Color & Eye Comfort', { timeout: 3000 });
+    await win.click('button[title="Picture and reading tools"]');
+    await win.waitForSelector('text=Black and white', { timeout: 3000 });
     await win.screenshot({ path: path.join(SCREENSHOT_DIR, '08-display-tools.png') });
     await win.keyboard.press('Escape');
 
@@ -177,10 +177,10 @@ async function run() {
     await win.keyboard.press('r');
     await win.keyboard.press('r');
     await win.keyboard.press('r');
-    await win.waitForSelector('text=Rotation Reset', { timeout: 3000 });
+    await win.waitForSelector('text=Rotation reset', { timeout: 3000 });
 
     await win.keyboard.press('i');
-    await win.waitForSelector('text=File Size', { timeout: 3000 });
+    await win.waitForSelector('text=File size', { timeout: 3000 });
     await win.keyboard.press('Escape');
 
     // Fullscreen toggle with F and immediate exit with Escape
@@ -293,8 +293,8 @@ async function run() {
     assert.deepEqual(decoderWarnings, [], `PDF decoder warnings: ${decoderWarnings.join('; ')}`);
 
     // 5. Reopen CBZ via Recent Drawer UI and verify cover thumbnails + remembered Page 4!
-    await win.click('button[title="Recently Read Comics"]');
-    await win.waitForSelector('text=Recently Read', { timeout: 5000 });
+    await win.click('button[title="Recently read"]');
+    await win.waitForSelector('.dialog h2:has-text("Recently read")', { timeout: 5000 });
     await win.waitForFunction(
       () => {
         const covers = Array.from(document.querySelectorAll('img[src^="comix-page://cover/"]'));

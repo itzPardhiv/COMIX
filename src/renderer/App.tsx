@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { AlertCircle, Pause, Play, UploadCloud, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   DEFAULT_IMAGE_FILTERS,
   type FitMode,
@@ -60,6 +60,9 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable;
 }
 
+/** Wide enough to stay sharp in the home-screen grid on high-DPI displays. */
+const COVER_WIDTH = 400;
+
 async function generateCoverThumbnailFromImage(url: string): Promise<string | null> {
   try {
     const response = await fetch(url);
@@ -67,7 +70,7 @@ async function generateCoverThumbnailFromImage(url: string): Promise<string | nu
     const blob = await response.blob();
     const bitmap = await createImageBitmap(blob);
     try {
-      const targetW = 240;
+      const targetW = COVER_WIDTH;
       const targetH = Math.max(
         120,
         Math.round((bitmap.height / Math.max(1, bitmap.width)) * targetW)
@@ -91,7 +94,7 @@ async function generateCoverThumbnailFromPdf(doc: PDFDocumentProxy): Promise<str
   try {
     const page = await doc.getPage(1);
     const vp1 = page.getViewport({ scale: 1 });
-    const scale = 240 / Math.max(1, vp1.width);
+    const scale = COVER_WIDTH / Math.max(1, vp1.width);
     const vp = page.getViewport({ scale });
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(vp.width));
@@ -318,7 +321,7 @@ export function App() {
       }
 
       if (!saved && result.metadata?.mangaRtl) {
-        showStatusToast('Manga Mode · RTL');
+        showStatusToast('Manga mode, right to left');
       }
 
       await refreshRecentFiles();
@@ -508,14 +511,14 @@ export function App() {
   const handleFitScreen = useCallback(() => {
     setFitMode('fit-screen');
     setZoom(1);
-    showStatusToast('Fit to Screen');
+    showStatusToast('Fit to screen');
     bumpHudVisibility();
   }, [bumpHudVisibility, showStatusToast]);
 
   const handleToggleFitWidth = useCallback(() => {
     setFitMode('fit-width');
     setZoom(1);
-    showStatusToast('Fit Width');
+    showStatusToast('Fit to width');
     bumpHudVisibility();
   }, [bumpHudVisibility, showStatusToast]);
 
@@ -525,12 +528,12 @@ export function App() {
       setZoom(1);
       const label =
         mode === 'fit-screen'
-          ? 'Fit to Screen'
+          ? 'Fit to screen'
           : mode === 'fit-width'
-            ? 'Fit Width'
+            ? 'Fit to width'
             : mode === 'fit-height'
-              ? 'Fit Height'
-              : 'Actual Size (1:1)';
+              ? 'Fit to height'
+              : 'Actual size';
       showStatusToast(label);
       bumpHudVisibility();
     },
@@ -542,10 +545,10 @@ export function App() {
       setLayoutMode(mode);
       const label =
         mode === 'single'
-          ? 'Single Page'
+          ? 'One page'
           : mode === 'double'
-            ? 'Double Spread'
-            : 'Vertical Scroll';
+            ? 'Two pages'
+            : 'Scroll';
       showStatusToast(label);
       bumpHudVisibility();
     },
@@ -555,7 +558,7 @@ export function App() {
   const handleToggleRtl = useCallback(() => {
     setRtl((prev) => {
       const next = !prev;
-      showStatusToast(next ? 'Manga Mode · RTL' : 'Western · LTR');
+      showStatusToast(next ? 'Manga mode, right to left' : 'Left to right');
       return next;
     });
     bumpHudVisibility();
@@ -580,7 +583,7 @@ export function App() {
   const handleRotate = useCallback(() => {
     setRotation((prev) => {
       const next = ((prev + 90) % 360) as RotationDegrees;
-      showStatusToast(next === 0 ? 'Rotation Reset (0°)' : `Rotated ${next}°`);
+      showStatusToast(next === 0 ? 'Rotation reset' : `Rotated ${next}°`);
       return next;
     });
   }, [showStatusToast]);
@@ -588,7 +591,7 @@ export function App() {
   const handleToggleLoupe = useCallback(() => {
     setLoupeActive((prev) => {
       const next = !prev;
-      showStatusToast(next ? 'Magnifier Loupe On' : 'Magnifier Loupe Off');
+      showStatusToast(next ? 'Magnifier on' : 'Magnifier off');
       return next;
     });
   }, [showStatusToast]);
@@ -596,7 +599,7 @@ export function App() {
   const handleToggleAutoRead = useCallback(() => {
     setAutoReadActive((prev) => {
       const next = !prev;
-      showStatusToast(next ? 'Auto-Read Active' : 'Auto-Read Paused');
+      showStatusToast(next ? 'Auto-turn on' : 'Auto-turn off');
       return next;
     });
   }, [showStatusToast]);
@@ -826,12 +829,10 @@ export function App() {
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="relative h-screen w-screen overflow-hidden bg-[#070709] text-zinc-100"
+      className="relative h-screen w-screen overflow-hidden bg-ink text-paper"
     >
       <TopToolbar
         comic={comic}
-        currentPage={currentPage}
-        totalPages={totalPages}
         visible={hudVisible}
         layoutMode={layoutMode}
         rtl={rtl}
@@ -922,20 +923,15 @@ export function App() {
             }}
           />
 
-          {/* Compact Auto-Read Live Controller Pill */}
           {autoReadActive && (
-            <div className="fixed bottom-18 right-4 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0d0d13]/92 backdrop-blur-xl border border-amber-400/35 shadow-xl text-xs">
-              <Play className="w-3 h-3 text-amber-400 fill-current animate-pulse" />
-              <span className="text-amber-200 font-medium capitalize">{autoReadSpeed}</span>
-              <button
-                type="button"
-                onClick={() => setAutoReadActive(false)}
-                title="Pause Auto-Read (A)"
-                className="p-1 rounded-full hover:bg-white/[0.1] text-zinc-300 hover:text-white transition cursor-pointer"
-              >
-                <Pause className="w-3 h-3" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setAutoReadActive(false)}
+              title="Stop turning pages automatically (A)"
+              className="fixed bottom-4 right-4 z-40 h-11 px-4 rounded-md bg-paper hover:bg-white text-ink text-xs font-semibold"
+            >
+              Stop auto-turn
+            </button>
           )}
 
           <DisplayToolsPopover
@@ -952,7 +948,7 @@ export function App() {
             onToggleCoverOffset={() => {
               setCoverOffset((prev) => {
                 const next = !prev;
-                showStatusToast(next ? 'Solo Cover Pairing On' : 'Solo Cover Pairing Off');
+                showStatusToast(next ? 'Cover shown alone' : 'Cover paired with page 2');
                 return next;
               });
             }}
@@ -964,7 +960,7 @@ export function App() {
             onResetAll={() => {
               setFilters(DEFAULT_IMAGE_FILTERS);
               setRotation(0);
-              showStatusToast('Display Reset');
+              showStatusToast('Display reset');
             }}
             onClose={() => setDisplayToolsOpen(false)}
           />
@@ -1002,9 +998,9 @@ export function App() {
         />
       )}
 
-      {/* Brief Floating Feedback Toast */}
+      {/* Short confirmation of the last change */}
       {statusToast && (
-        <div className="pointer-events-none fixed top-14 left-1/2 z-40 px-3.5 py-1.5 rounded-full bg-[#0d0d13]/90 backdrop-blur-xl border border-white/[0.12] shadow-[0_10px_30px_rgba(0,0,0,0.75)] text-xs font-medium tracking-wide text-amber-200 animate-toast-pop">
+        <div className="pointer-events-none fixed top-14 left-1/2 z-40 -translate-x-1/2 px-3.5 py-2 rounded bg-paper text-ink text-sm font-semibold">
           {statusToast}
         </div>
       )}
@@ -1029,26 +1025,24 @@ export function App() {
       />
 
       {dragOver && (
-        <div className="fixed inset-0 z-50 bg-[#070709]/88 backdrop-blur-md flex items-center justify-center p-6 pointer-events-none">
-          <div className="w-full max-w-md rounded-3xl border-2 border-dashed border-amber-400/75 bg-amber-500/[0.06] p-10 text-center shadow-[0_0_90px_rgba(245,158,11,0.2)]">
-            <UploadCloud className="w-12 h-12 text-amber-400 mx-auto mb-3" />
-            <p className="text-base font-semibold text-zinc-100">Drop to Read in COMIX</p>
-            <p className="mt-1 text-xs text-zinc-400">
-              CBR, CBZ, CB7, CBT, PDF, JPG, PNG, WEBP or image folder
+        <div className="fixed inset-0 z-50 bg-ink p-5 pointer-events-none">
+          <div className="h-full border-4 border-paper flex flex-col items-center justify-center text-center">
+            <p className="text-3xl font-bold tracking-tight">Drop it to start reading</p>
+            <p className="mt-2 text-sm text-soft">
+              CBR, CBZ, CB7, CBT, PDF, JPG, PNG, WEBP or a folder of pictures
             </p>
           </div>
         </div>
       )}
 
       {errorBanner && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[calc(100vw-32px)] rounded-xl bg-red-950/90 border border-red-400/35 backdrop-blur-xl px-4 py-3 shadow-2xl flex items-start gap-3 animate-page-fade">
-          <AlertCircle className="w-4 h-4 text-red-300 shrink-0 mt-0.5" />
-          <p className="text-xs text-red-100 flex-1 leading-relaxed">{errorBanner}</p>
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[calc(100vw-32px)] rounded-md bg-paper text-ink pl-4 pr-2 py-2 flex items-start gap-3">
+          <p className="py-1 text-sm font-medium flex-1 leading-snug">{errorBanner}</p>
           <button
             type="button"
             onClick={() => setErrorBanner(null)}
             aria-label="Dismiss error"
-            className="text-red-300 hover:text-white transition cursor-pointer"
+            className="w-7 h-7 rounded flex items-center justify-center hover:bg-ink hover:text-paper"
           >
             <X className="w-4 h-4" />
           </button>

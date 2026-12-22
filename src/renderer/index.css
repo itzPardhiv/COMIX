@@ -1,12 +1,25 @@
 @import "tailwindcss";
 
+/*
+ * COMIX palette. The covers and pages supply the colour, so the interface stays neutral.
+ * Red marks only two things: how far you have read, and your bookmarks.
+ */
+@theme {
+  --color-ink: #161616;
+  --color-raised: #212121;
+  --color-hover: #2e2e2e;
+  --color-line: #3a3a3a;
+  --color-paper: #f3f1ec;
+  --color-soft: #c9c7c2;
+  --color-dim: #979590;
+  --color-red: #e23a2e;
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
-    --comix-bg: #070709;
-    --comix-surface: rgba(14, 14, 19, 0.86);
-    --comix-border: rgba(255, 255, 255, 0.08);
-    --comix-accent: #f59e0b;
   }
 
   html,
@@ -16,9 +29,46 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: #070709;
-    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
     user-select: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-paper);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .dialog {
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .key {
+    font-size: 12px;
+    line-height: 1;
+    padding: 4px 7px;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    color: var(--color-paper);
+    white-space: nowrap;
   }
 }
 
@@ -30,95 +80,54 @@
   -webkit-app-region: no-drag;
 }
 
-/* Subtle halftone texture for welcome backdrop */
-.bg-comix-halftone {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, black 20%, transparent 80%);
-}
-
-/* Custom sleek dark scrollbar for vertical reading & recents */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 10px;
+  height: 10px;
 }
 
-::-webkit-scrollbar-track {
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
   background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 9999px;
+  background: #4a4a4a;
+  border: 2px solid var(--color-ink);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: #6b6b6b;
 }
 
-/* Subtle cinematic page entrance transitions */
-@keyframes comixFadeScale {
+/* A short nudge in the reading direction. The art itself never fades or dims. */
+@keyframes pageFromRight {
   from {
-    opacity: 0.4;
-    transform: scale(0.992);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
+    transform: translateX(10px);
   }
 }
 
-@keyframes comixSlideNextLtr {
+@keyframes pageFromLeft {
   from {
-    opacity: 0.3;
-    transform: translateX(16px);
+    transform: translateX(-10px);
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes comixSlidePrevLtr {
-  from {
-    opacity: 0.3;
-    transform: translateX(-16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes comixToastPop {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 6px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-}
-
-.animate-page-fade {
-  animation: comixFadeScale 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-page-next-ltr {
-  animation: comixSlideNextLtr 190ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pageFromRight 110ms ease-out;
 }
 
 .animate-page-prev-ltr {
-  animation: comixSlidePrevLtr 190ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pageFromLeft 110ms ease-out;
 }
 
-.animate-toast-pop {
-  transform: translate(-50%, 0);
-  animation: comixToastPop 160ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-next-ltr,
+  .animate-page-prev-ltr {
+    animation: none;
+  }
 }
 
-/* Custom range scrubber track styling */
+/* Page slider */
 input[type="range"].comix-scrubber {
   -webkit-appearance: none;
   appearance: none;
@@ -129,17 +138,15 @@ input[type="range"].comix-scrubber {
 input[type="range"].comix-scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #fbbf24;
-  border: 2px solid #09090b;
-  box-shadow: 0 0 12px rgba(251, 191, 36, 0.65);
-  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  width: 6px;
+  height: 18px;
+  border-radius: 1px;
+  background: var(--color-paper);
 }
 
-input[type="range"].comix-scrubber::-webkit-slider-thumb:hover {
-  transform: scale(1.22);
-  background: #fde68a;
-  box-shadow: 0 0 16px rgba(251, 191, 36, 0.85);
+/* Brightness, contrast and the other display sliders */
+input[type="range"].comix-range {
+  width: 100%;
+  accent-color: var(--color-paper);
+  cursor: pointer;
 }

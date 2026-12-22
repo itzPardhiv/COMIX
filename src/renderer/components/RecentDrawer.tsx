@@ -1,4 +1,4 @@
-import { BookOpen, FileWarning, Trash2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { RecentComicEntry } from '../../shared/types';
 
 interface RecentDrawerProps {
@@ -13,13 +13,14 @@ interface RecentDrawerProps {
 
 export function formatRelativeTime(timestamp: number): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (diffSec < 60) return 'Just now';
+  if (diffSec < 60) return 'just now';
   const mins = Math.floor(diffSec / 60);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return `${mins} min ago`;
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return `${hrs} h ago`;
   const days = Math.floor(hrs / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days === 1) return 'yesterday';
+  if (days < 30) return `${days} days ago`;
   return new Date(timestamp).toLocaleDateString();
 }
 
@@ -35,50 +36,38 @@ export function RecentDrawer({
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-start justify-start pt-12 pl-4 pr-4"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-md rounded-2xl bg-[#0d0d13]/95 backdrop-blur-2xl border border-white/[0.11] shadow-[0_28px_90px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.06)] overflow-hidden animate-page-fade"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.07]">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-amber-400" />
-            <h2 className="text-sm font-semibold text-zinc-100">Recently Read</h2>
-          </div>
-          <div className="flex items-center gap-2">
+    <div className="fixed inset-0 z-50 bg-black/60 pt-12 px-3" onClick={onClose}>
+      <div className="dialog w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between pl-4 pr-2 py-2 border-b border-line">
+          <h2 className="text-sm font-semibold">Recently read</h2>
+          <div className="flex items-center gap-1">
             {recentFiles.length > 0 && (
               <button
                 type="button"
                 onClick={onClearAll}
-                className="text-[11px] text-zinc-400 hover:text-red-300 px-2 py-1 rounded-md hover:bg-white/[0.06] transition cursor-pointer"
+                className="h-8 px-2.5 rounded text-xs text-soft hover:bg-hover hover:text-paper"
               >
-                Clear all
+                Clear list
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close recent files"
-              className="w-7 h-7 rounded-lg hover:bg-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-zinc-100 transition cursor-pointer"
+              className="w-8 h-8 rounded hover:bg-hover flex items-center justify-center text-soft hover:text-paper"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="max-h-[68vh] overflow-y-auto p-2 space-y-1">
+        <div className="max-h-[68vh] overflow-y-auto">
           {recentFiles.length === 0 ? (
-            <div className="py-12 text-center text-xs text-zinc-500">
-              No recently read comics yet.
-            </div>
+            <p className="px-4 py-10 text-sm text-dim">Comics you open will be listed here.</p>
           ) : (
             recentFiles.map((entry) => {
               const isCurrent =
-                activeFilePath &&
-                entry.filePath.toLowerCase() === activeFilePath.toLowerCase();
+                activeFilePath && entry.filePath.toLowerCase() === activeFilePath.toLowerCase();
               const missing = entry.exists === false;
               const pct =
                 entry.totalPages > 0
@@ -88,10 +77,8 @@ export function RecentDrawer({
               return (
                 <div
                   key={entry.filePath}
-                  className={`group flex items-center gap-3 p-2.5 rounded-xl border transition ${
-                    isCurrent
-                      ? 'bg-amber-500/12 border-amber-400/35'
-                      : 'bg-white/[0.02] hover:bg-white/[0.06] border-transparent hover:border-white/[0.07]'
+                  className={`group flex items-center gap-2 pl-4 pr-2 border-b border-line last:border-b-0 ${
+                    isCurrent ? 'bg-hover' : 'hover:bg-hover'
                   }`}
                 >
                   <button
@@ -101,10 +88,9 @@ export function RecentDrawer({
                       onOpenRecent(entry.filePath);
                       onClose();
                     }}
-                    className="flex-1 min-w-0 flex items-center gap-3 text-left disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                    className="flex-1 min-w-0 py-3 flex items-center gap-3 text-left disabled:opacity-50"
                   >
-                    {/* Miniature Cover */}
-                    <div className="relative w-10 h-14 rounded-md overflow-hidden bg-zinc-900 ring-1 ring-white/[0.1] shrink-0">
+                    <div className="w-10 h-[60px] bg-ink overflow-hidden shrink-0 flex items-center justify-center text-[11px] font-semibold uppercase text-dim">
                       {entry.coverUrl ? (
                         <img
                           src={entry.coverUrl}
@@ -113,39 +99,19 @@ export function RecentDrawer({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-zinc-800 to-zinc-950 flex items-center justify-center">
-                          <BookOpen className="w-3.5 h-3.5 text-amber-400/70" />
-                        </div>
+                        entry.format
                       )}
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="px-1.5 py-0.5 rounded bg-white/[0.08] text-[10px] font-semibold uppercase tracking-wider text-amber-300 shrink-0">
-                          {entry.format}
-                        </span>
-                        <span className="text-xs font-medium text-zinc-100 truncate">
-                          {entry.title}
-                        </span>
-                        {missing && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-red-300 shrink-0">
-                            <FileWarning className="w-3 h-3" />
-                            Missing
-                          </span>
-                        )}
+                      <div className="text-sm font-medium truncate">{entry.title}</div>
+                      <div className="mt-0.5 text-xs text-dim tabular-nums">
+                        {missing
+                          ? 'File moved or deleted'
+                          : `${entry.format.toUpperCase()}, page ${entry.lastPage + 1} of ${entry.totalPages}, ${formatRelativeTime(entry.lastOpenedAt)}`}
                       </div>
-                      <div className="mt-1.5 flex items-center gap-2 text-[11px] text-zinc-400">
-                        <span className="tabular-nums font-mono">
-                          Page {entry.lastPage + 1} / {entry.totalPages} ({pct}%)
-                        </span>
-                        <span>·</span>
-                        <span>{formatRelativeTime(entry.lastOpenedAt)}</span>
-                      </div>
-                      <div className="mt-1.5 h-1 rounded-full bg-white/[0.07] overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-amber-500 to-amber-300 rounded-full"
-                          style={{ width: `${pct}%` }}
-                        />
+                      <div className="mt-2 h-[3px] bg-line">
+                        <div className="h-full bg-red" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   </button>
@@ -153,11 +119,11 @@ export function RecentDrawer({
                   <button
                     type="button"
                     onClick={() => onRemoveRecent(entry.filePath)}
-                    title="Remove from recent list"
-                    aria-label={`Remove ${entry.title} from recent`}
-                    className="w-7 h-7 rounded-lg opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-white/[0.1] flex items-center justify-center text-zinc-400 hover:text-red-300 transition cursor-pointer shrink-0"
+                    title="Remove from this list"
+                    aria-label={`Remove ${entry.title} from this list`}
+                    className="w-8 h-8 rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-line flex items-center justify-center text-soft hover:text-paper shrink-0"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
               );

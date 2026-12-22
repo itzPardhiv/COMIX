@@ -65,6 +65,9 @@ function launch(userDataDir, port, extraArgs = []) {
     stdio: 'ignore',
     windowsHide: false,
   });
+  // Exit code 0 in the middle of a run means the window was closed (for example by hand);
+  // anything else is a crash.
+  child.once('exit', (code, signal) => console.log(`  COMIX exited (code ${code ?? signal})`));
   return child;
 }
 

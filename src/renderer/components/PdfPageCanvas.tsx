@@ -99,7 +99,7 @@ export function PdfPageCanvas({
 
   if (error) {
     return (
-      <div className="flex items-center justify-center rounded-lg border border-red-500/20 bg-zinc-950/90 px-6 py-10 text-xs text-red-300">
+      <div className="flex items-center justify-center bg-raised px-6 py-10 text-sm text-soft">
         {error}
       </div>
     );
@@ -114,7 +114,7 @@ export function PdfPageCanvas({
           ? { width: `${dimensions.w}px`, height: `${dimensions.h}px` }
           : undefined
       }
-      className={`block bg-white shadow-[0_20px_70px_rgba(0,0,0,0.85)] ${className}`}
+      className={`block bg-white ${className}`}
     />
   );
 }

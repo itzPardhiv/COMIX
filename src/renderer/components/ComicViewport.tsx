@@ -130,7 +130,7 @@ function PdfLoupeCanvas({
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#070709';
+    ctx.fillStyle = '#161616';
     ctx.fillRect(0, 0, LOUPE_SIZE, LOUPE_SIZE);
     try {
       ctx.drawImage(
@@ -387,7 +387,7 @@ export function ComicViewport({
   const availH = Math.max(180, containerSize.h - 16);
 
   const transitionClass = useMemo(() => {
-    if (navDirection === 'jump') return 'animate-page-fade';
+    if (navDirection === 'jump') return '';
     if (navDirection === 'next') {
       return rtl ? 'animate-page-prev-ltr' : 'animate-page-next-ltr';
     }
@@ -543,7 +543,7 @@ export function ComicViewport({
     if (comic.isPdf) {
       if (!pdfDoc) {
         return (
-          <div className="w-64 h-96 rounded-lg bg-zinc-900/70 border border-white/[0.06] animate-pulse" />
+          <div className="w-64 h-96 bg-raised" />
         );
       }
       const rotated = rotation === 90 || rotation === 270;
@@ -576,7 +576,7 @@ export function ComicViewport({
               maxWidth={pdfMaxW}
               maxHeight={pdfMaxH}
               zoom={pdfZoom}
-              className={`ring-1 ring-white/[0.07] ${extraClass}`}
+              className={extraClass}
               onPageMeasured={recordNaturalSize}
             />
           </div>
@@ -586,8 +586,8 @@ export function ComicViewport({
 
     if (pageErrors[pageIndex]) {
       return (
-        <div className="flex flex-col items-center justify-center rounded-xl bg-zinc-900/80 border border-red-500/20 px-8 py-12 text-xs text-red-300">
-          Failed to decode page {pageIndex + 1}
+        <div className="flex flex-col items-center justify-center bg-raised px-8 py-12 text-sm text-soft">
+          Page {pageIndex + 1} could not be read
         </div>
       );
     }
@@ -630,7 +630,7 @@ export function ComicViewport({
             filter: cssFilter,
             transform: rotation !== 0 ? `rotate(${rotation}deg)` : undefined,
           }}
-          className={`block object-contain select-none ring-1 ring-white/[0.06] shadow-[0_28px_90px_rgba(0,0,0,0.92)] shrink-0 ${extraClass}`}
+          className={`block object-contain select-none shrink-0 ${extraClass}`}
         />
       </div>
     );
@@ -655,12 +655,12 @@ export function ComicViewport({
   const rightActionPossible = rtl ? currentPage > 0 : currentPage + 1 < totalPages;
 
   return (
-    <div className="relative h-full w-full bg-[#070709]">
-      {/* Subtle hover edge navigation pills in Single/Double modes */}
+    <div className="relative h-full w-full bg-ink">
+      {/* Arrows at the page edges in one-page and two-page view */}
       {layoutMode !== 'vertical' && leftActionPossible && (
         <div
-          className={`pointer-events-none fixed left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-14 rounded-2xl bg-black/55 backdrop-blur-xl border border-white/[0.1] flex items-center justify-center text-zinc-200 shadow-2xl transition-all duration-200 ${
-            hoverEdge === 'left' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'
+          className={`pointer-events-none fixed left-0 top-1/2 -translate-y-1/2 z-30 w-9 h-16 bg-paper flex items-center justify-center text-ink ${
+            hoverEdge === 'left' ? '' : 'opacity-0'
           }`}
         >
           <ChevronLeft className="w-5 h-5" />
@@ -668,8 +668,8 @@ export function ComicViewport({
       )}
       {layoutMode !== 'vertical' && rightActionPossible && (
         <div
-          className={`pointer-events-none fixed right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-14 rounded-2xl bg-black/55 backdrop-blur-xl border border-white/[0.1] flex items-center justify-center text-zinc-200 shadow-2xl transition-all duration-200 ${
-            hoverEdge === 'right' ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
+          className={`pointer-events-none fixed right-0 top-1/2 -translate-y-1/2 z-30 w-9 h-16 bg-paper flex items-center justify-center text-ink ${
+            hoverEdge === 'right' ? '' : 'opacity-0'
           }`}
         >
           <ChevronRight className="w-5 h-5" />
@@ -694,7 +694,7 @@ export function ComicViewport({
                 }
               : undefined),
           }}
-          className="pointer-events-none fixed z-50 rounded-full overflow-hidden border-2 border-amber-400/80 shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_0_1px_rgba(0,0,0,0.6)] bg-[#070709]"
+          className="pointer-events-none fixed z-50 rounded-full overflow-hidden border-[3px] border-paper bg-ink"
         >
           {loupeState.kind === 'canvas' && (
             <PdfLoupeCanvas loupe={loupeState} cssFilter={cssFilter} />
@@ -716,7 +716,10 @@ export function ComicViewport({
           dragRef.current.active = false;
           setIsDragging(false);
         }}
-        className={`h-full w-full overflow-auto bg-[#070709] select-none ${
+        className={`h-full w-full bg-ink select-none ${
+          // A page that fits never scrolls, so it never needs room for a scrollbar.
+          fitMode === 'fit-screen' && layoutMode !== 'vertical' ? 'overflow-hidden' : 'overflow-auto'
+        } ${
           isDragging
             ? 'cursor-grabbing'
             : loupeActive
@@ -744,32 +747,21 @@ export function ComicViewport({
               {doubleIndices.length === 1 ? (
                 renderPageVisual(doubleIndices[0], availW, availH)
               ) : (
-                <div className="relative flex items-center justify-center shadow-[0_28px_90px_rgba(0,0,0,0.92)]">
+                <div className="relative flex items-center justify-center">
                   <div className="flex items-center justify-center">
                     {renderPageVisual(
                       doubleIndices[0],
                       Math.floor((availW - 4) / 2),
-                      availH,
-                      'shadow-none'
+                      availH
                     )}
                   </div>
                   <div className="flex items-center justify-center">
                     {renderPageVisual(
                       doubleIndices[1],
                       Math.floor((availW - 4) / 2),
-                      availH,
-                      'shadow-none'
+                      availH
                     )}
                   </div>
-                  {/* Authentic book spine crease shadow down the center */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-8"
-                    style={{
-                      background:
-                        'linear-gradient(to right, transparent, rgba(0,0,0,0.34) 40%, rgba(0,0,0,0.68) 50%, rgba(0,0,0,0.34) 60%, transparent)',
-                    }}
-                  />
                 </div>
               )}
             </div>
@@ -810,7 +802,6 @@ export function ComicViewport({
                             pageIndex={idx}
                             maxWidth={verticalTargetWidth}
                             zoom={1}
-                            className="ring-1 ring-white/[0.07]"
                             onPageMeasured={recordNaturalSize}
                           />
                         </div>
@@ -820,7 +811,7 @@ export function ComicViewport({
                             width: `${verticalTargetWidth}px`,
                             height: `${estimatedHeight}px`,
                           }}
-                          className="bg-zinc-900/70 rounded-lg animate-pulse"
+                          className="bg-raised"
                         />
                       )
                     ) : (
@@ -839,7 +830,7 @@ export function ComicViewport({
                           width: `${verticalTargetWidth}px`,
                           filter: cssFilter,
                         }}
-                        className="block h-auto object-contain ring-1 ring-white/[0.06] shadow-[0_18px_55px_rgba(0,0,0,0.78)]"
+                        className="block h-auto object-contain"
                       />
                     )
                   ) : (
@@ -848,7 +839,7 @@ export function ComicViewport({
                         width: `${verticalTargetWidth}px`,
                         height: `${estimatedHeight}px`,
                       }}
-                      className="bg-zinc-950/60 border border-white/[0.03] rounded-sm flex items-center justify-center text-[11px] font-mono text-zinc-700"
+                      className="bg-raised flex items-center justify-center text-sm text-dim"
                     >
                       {idx + 1}
                     </div>

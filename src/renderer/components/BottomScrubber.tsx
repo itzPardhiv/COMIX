@@ -84,13 +84,11 @@ export function BottomScrubber({
         setHoverPreview(null);
         onPointerLeave();
       }}
-      className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[min(640px,calc(100vw-32px))] transition-all duration-200 ${
-        visible
-          ? 'opacity-100 translate-y-0'
-          : 'opacity-0 translate-y-3 pointer-events-none'
+      className={`fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[min(640px,calc(100vw-32px))] ${
+        visible ? '' : 'opacity-0 pointer-events-none'
       }`}
     >
-      <div className="h-11 px-3 rounded-2xl bg-[#0b0b11]/88 backdrop-blur-2xl border border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_54px_rgba(0,0,0,0.85)] flex items-center gap-2.5">
+      <div className="h-11 px-2 rounded-md bg-ink border border-line flex items-center gap-2.5">
         <button
           type="button"
           disabled={!canGoPrev}
@@ -98,12 +96,11 @@ export function BottomScrubber({
             e.currentTarget.blur();
             onPrevPage();
           }}
-          title="Previous Page (Left Arrow)"
-          aria-label="Previous Page"
-          className="h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-medium text-zinc-200 hover:bg-white/[0.09] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer shrink-0"
+          title="Previous page"
+          aria-label="Previous page"
+          className="h-7 w-7 rounded flex items-center justify-center text-soft hover:bg-hover hover:text-paper disabled:opacity-30 disabled:pointer-events-none shrink-0"
         >
           <ChevronLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">Prev</span>
         </button>
 
         {/* Scrubber track (respects RTL manga direction visually + hover preview + bookmark ticks) */}
@@ -116,15 +113,15 @@ export function BottomScrubber({
           {hoverPreview && (
             <div
               style={{ left: `${hoverPreview.pct}%` }}
-              className="pointer-events-none absolute -top-8 -translate-x-1/2 px-2 py-0.5 rounded-md bg-zinc-900/95 border border-white/[0.12] text-[10px] font-mono text-amber-200 shadow-lg whitespace-nowrap"
+              className="pointer-events-none absolute -top-8 -translate-x-1/2 px-2 py-0.5 rounded bg-paper text-ink text-xs font-semibold tabular-nums whitespace-nowrap"
             >
               Page {hoverPreview.page}
             </div>
           )}
 
-          <div className="absolute inset-x-0 h-1 rounded-full bg-white/[0.11] overflow-hidden pointer-events-none">
+          <div className="absolute inset-x-0 h-1 bg-line overflow-hidden pointer-events-none">
             <div
-              className={`h-full bg-gradient-to-r from-amber-500 to-amber-300 transition-all duration-150 ${
+              className={`h-full bg-red ${
                 rtl ? 'ml-auto' : ''
               }`}
               style={{ width: `${progressPercent}%` }}
@@ -140,7 +137,7 @@ export function BottomScrubber({
                 <div
                   key={bmIdx}
                   style={{ left: `${leftPct}%` }}
-                  className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1 h-2.5 rounded-full bg-amber-300/85"
+                  className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[3px] h-3.5 bg-red"
                 />
               );
             })}
@@ -151,7 +148,7 @@ export function BottomScrubber({
             max={Math.max(0, totalPages - 1)}
             value={currentPage}
             dir={rtl ? 'rtl' : 'ltr'}
-            aria-label="Page Scrubber"
+            aria-label="Page slider"
             onChange={(e) => {
               onGoToPage(Number.parseInt(e.target.value, 10));
             }}
@@ -182,9 +179,9 @@ export function BottomScrubber({
                 }
               }}
               aria-label="Jump to page number"
-              className="w-12 h-6 px-1.5 text-center font-mono text-xs bg-zinc-900 border border-amber-400/50 rounded-md text-zinc-100 outline-none"
+              className="w-12 h-7 px-1.5 text-center text-xs tabular-nums bg-raised border border-paper rounded text-paper outline-none"
             />
-            <span className="ml-1.5 font-mono text-xs text-zinc-400 tabular-nums">
+            <span className="ml-1.5 text-xs text-dim tabular-nums">
               / {totalPages}
             </span>
           </form>
@@ -196,10 +193,10 @@ export function BottomScrubber({
               setEditing(true);
             }}
             title="Click to jump to page"
-            className="h-7 px-2 rounded-lg hover:bg-white/[0.08] font-mono text-xs text-zinc-200 tabular-nums transition cursor-pointer shrink-0"
+            className="h-7 px-2 rounded hover:bg-hover text-xs tabular-nums shrink-0"
           >
             <span>{pageLabel}</span>
-            <span className="text-zinc-500"> / {totalPages}</span>
+            <span className="text-dim"> / {totalPages}</span>
           </button>
         )}
 
@@ -210,11 +207,10 @@ export function BottomScrubber({
             e.currentTarget.blur();
             onNextPage();
           }}
-          title="Next Page (Right Arrow / Space)"
-          aria-label="Next Page"
-          className="h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-medium text-zinc-200 hover:bg-white/[0.09] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer shrink-0"
+          title="Next page"
+          aria-label="Next page"
+          className="h-7 w-7 rounded flex items-center justify-center text-soft hover:bg-hover hover:text-paper disabled:opacity-30 disabled:pointer-events-none shrink-0"
         >
-          <span className="hidden sm:inline">Next</span>
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>

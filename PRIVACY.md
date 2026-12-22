@@ -25,7 +25,7 @@ All of this stays on your computer, in places you can inspect and delete.
 | What | Where | Why |
 | --- | --- | --- |
 | Recent list and reading progress (`comix-progress.json`) | `%APPDATA%\COMIX\` | Lets you resume each comic where you left off |
-| Cover thumbnails (`covers\*.jpg`) | `%APPDATA%\COMIX\covers\` | Shown in the Recent list |
+| Cover thumbnails (`covers\*.jpg`) | `%APPDATA%\COMIX\covers\` | Shown on the home screen and in the Recent list |
 | Electron/Chromium working files (such as a GPU shader cache) | `%APPDATA%\COMIX\` | Created by the app runtime |
 | Pages extracted while a comic is open (CBR, CB7 and CBT files) | `%TEMP%\comix-cache\` | Fast page turning. Deleted when you close the comic or quit COMIX; anything left behind by a crash is removed when COMIX next starts (after six hours) |
 
@@ -37,7 +37,7 @@ it, so keep that in mind if you share this file.
 
 ### Clearing your data
 
-- **In the app:** open **Recent** and choose **Clear all**. This deletes the recent list,
+- **In the app:** open **Recent** and choose **Clear list**. This deletes the recent list,
   the saved progress and the cover thumbnails.
 - **Completely:** quit COMIX and delete the `%APPDATA%\COMIX` folder. Uninstalling COMIX
   does not delete this folder, so your progress survives a reinstall.

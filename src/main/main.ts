@@ -304,13 +304,13 @@ function createMainWindow(): BrowserWindow {
     minHeight: 540,
     title: 'COMIX',
     icon,
-    backgroundColor: '#070709',
+    backgroundColor: '#161616',
     show: false,
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
-      color: '#070709',
-      symbolColor: '#a1a1aa',
+      color: '#161616',
+      symbolColor: '#c9c7c2',
       height: 40,
     },
     webPreferences: {
